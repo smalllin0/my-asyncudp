@@ -1,0 +1,33 @@
+menu "MyAsyncUdp 组件配置"
+
+    config ASYNC_UDP_PACKET_MAX
+        int "单个数据报最大长度（字节）"
+        default 1472
+        range 64 8192
+        help
+            一个数据报的长度上限，收发共用。
+
+            默认 1472 字节 = 以太网 MTU 1500 - IP 头 20 - UDP 头 8，
+            即不需要 IP 分片的最大值。注意 ESP-IDF 默认关闭 IP 分片重组，
+            超过 MTU 的报文会被协议栈丢弃，所以不建议调大。
+
+            内存占用 = 本项 × (接收队列深度 + 发送队列深度)，
+            每份缓冲在 Begin() 时一次性分配。
+
+    config ASYNC_UDP_RX_QUEUE_DEPTH
+        int "接收队列深度（数据报个数）"
+        default 4
+        range 1 32
+        help
+            协议栈线程收到包后先入队，由后台任务取走交给 OnPacket。
+            业务处理比收包慢时会积压；队列满则丢弃新包，不会反压协议栈。
+
+    config ASYNC_UDP_TX_QUEUE_DEPTH
+        int "发送队列深度（数据报个数）"
+        default 4
+        range 1 32
+        help
+            SendTo 只入队，由后台任务统一投递到 lwIP。
+            队列满时 SendTo 返回 false。
+
+endmenu

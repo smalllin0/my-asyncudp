@@ -1,0 +1,7 @@
+description: 异步UDP组件
+license: "Apache-2.0"
+repository: https://github.com/smalllin0/my-asyncudp.git
+version: 1.2.0
+dependencies:
+  idf: '>=5.4'
+  smallin/my-background: '>=2.1.0'
